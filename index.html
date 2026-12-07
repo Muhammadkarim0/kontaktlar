@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kontaktlar katalogi</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00a86b"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+/* VOICE: a quiet, quick pocket phone book; work tool, no decoration.
+   IDEA: a medicine-box label / printed directory card: green band, black type.
+   PICTURE: the list itself, with letter tabs and big call buttons.
+   COLOUR and TYPE: emerald band, white sheet, black ink, pale pink for highlights; Schibsted Grotesk.
+   LAYOUT: sticky search + filters, A-Z list, detail sheet slides up on tap. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0f0d,#eef5f1);--mut:light-dark(#5b6661,#9fb3a9);--g:#00a86b;--gd:light-dark(#008a58,#2fd497);--pk:light-dark(#ffd6e0,#4a2531);--ln:light-dark(#e6ebe8,#17352a);--card:light-dark(#f5f8f6,#0a2219)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:14px max(4vw,14px) 10px}
+.top h1{margin:0 0 10px;font-size:22px;font-weight:800;line-height:1.05;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.top h1 small{font-size:14px;font-weight:600;opacity:.9}
+.sr{position:relative}
+.sr input{width:100%;height:48px;border:0;border-radius:12px;padding:0 44px 0 14px;font-size:17px;background:#fff;color:#0b0f0d}
+.sr input:focus{outline:3px solid #0b0f0d}
+.sr button{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;background:none;color:#0b0f0d;font-size:22px;cursor:pointer;display:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;border-radius:18px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;padding:0 12px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:#0b0f0d;border-color:#0b0f0d}
+.chip b{opacity:.75;font-weight:400;margin-left:4px}
+.row2{display:flex;gap:6px;margin-top:6px}
+.row2 select{flex:1;height:40px;border-radius:10px;border:0;padding:0 10px;font-size:16px;background:#fff;color:#0b0f0d}
+main{max-width:760px;margin:0 auto;padding:0 0 40px}
+.lt{position:sticky;top:var(--th,180px);z-index:2;background:var(--bg);font-weight:800;color:var(--gd);padding:8px max(4vw,14px) 4px;border-bottom:1px solid var(--ln);font-size:15px}
+.it{display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);border-bottom:1px solid var(--ln);cursor:pointer}
+.it:active{background:var(--card)}
+.av{flex:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:17px}
+.tx{flex:1}
+.nm{font-weight:600;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad,.ph{font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph{color:var(--ink);font-variant-numeric:tabular-nums}
+.ph.no{color:var(--mut);font-style:italic}
+.call{flex:none;width:46px;height:46px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;text-decoration:none}
+.call svg{width:22px;height:22px;fill:currentColor}
+mark{background:var(--pk);color:inherit;border-radius:3px}
+.empty{padding:40px 20px;text-align:center;color:var(--mut)}
+.sh{position:fixed;inset:0;z-index:10;display:none}
+.sh.on{display:block}
+.bk{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.pn{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:0 0 28px;max-width:760px;margin:0 auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.pn{animation:none}}
+.ph1{background:var(--g);color:#fff;padding:18px 18px 16px;position:sticky;top:0}
+.ph1 h2{margin:0;font-size:26px;line-height:1.1;font-weight:800;padding-right:44px}
+.ph1 .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.2);color:#fff;font-size:22px;cursor:pointer}
+.tag{display:inline-block;margin-top:8px;background:#0b0f0d;color:#fff;border-radius:6px;padding:3px 9px;font-size:14px;font-weight:600}
+.pr{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--ln)}
+.pr .num{flex:1;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.btn{height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--ln);background:var(--card);display:inline-grid;place-items:center;text-decoration:none;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
+.btn.g{background:var(--g);border-color:var(--g);color:#fff}
+dl{margin:0;padding:6px 18px}
+dl div{display:grid;grid-template-columns:7.5em 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--ln)}
+dt{color:var(--mut);font-size:14px}dd{margin:0;overflow-wrap:anywhere}
+.foot{font-size:13px;color:var(--mut);padding:16px max(4vw,14px)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0b0f0d;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;display:none}
+:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+</style></head><body>
+<header class="top" id="top">
+<h1>Kontaktlar <small id="cnt"></small></h1>
+<div class="sr"><input id="q" type="search" placeholder="Ism, firma, faoliyat, raqam, INN…" autocomplete="off" aria-label="Qidirish"><button id="clr" aria-label="Tozalash">×</button></div>
+<div class="chips" id="acts" role="group" aria-label="Faoliyat turi"></div>
+<div class="row2"><select id="reg" aria-label="Hudud"></select><select id="srt" aria-label="Tartib"><option value="az">A–Z</option><option value="act">Faoliyat bo'yicha</option><option value="reg">Hudud bo'yicha</option></select></div>
+</header>
+<main id="list"></main>
+<p class="foot">Qidiruv kirill va lotinda ishlaydi (masalan "малика" yoki "malika"), raqam yoki INN bo'yicha ham. Qatorni bossangiz to'liq ma'lumot ochiladi.</p>
+<div class="sh" id="sh" aria-hidden="true"><div class="bk" id="bk"></div><div class="pn" role="dialog" aria-modal="true" aria-labelledby="dn" id="pn"></div></div>
+<div class="toast" id="toast"></div><div id="lock" style="position:fixed;inset:0;z-index:30;background:var(--g);color:#fff;display:grid;place-items:center;padding:24px"><form id="lf" style="width:100%;max-width:340px"><h1 style="font-size:28px;margin:0 0 6px">Kontaktlar</h1><p style="margin:0 0 16px">Parolni kiriting</p><input id="pw" type="password" autocomplete="current-password" style="width:100%;height:48px;border:0;border-radius:12px;padding:0 14px;font-size:17px;background:#fff;color:#0b0f0d"><button style="margin-top:10px;width:100%;height:48px;border:0;border-radius:12px;background:#0b0f0d;color:#fff;font-weight:700;font-size:17px">Ochish</button><p id="le" style="min-height:1.5em;margin:10px 0 0"></p></form></div>
+<script>
+function start(DATA){
+const CL={"Restoran":"#e4572e","Kafe":"#c9822b","To'yxona":"#b8407a","Mehmonxona":"#2a6fdb","Dam olish maskani":"#00a86b","Hammom / sauna":"#7a5c3e","Investor":"#0b0f0d","Fermer":"#6b8e23","Savdo":"#8a4fd8","Ishlab chiqarish":"#4a5a6a","Tekstil":"#d94f8a","Avtoservis":"#3d7f8c","Shifokor":"#c0392b","Boshqa":"#7d8a84"};
+const MAP={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"yo",ж:"j",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"x",ц:"s",ч:"ch",ш:"sh",щ:"sh",ъ:"",ы:"i",ь:"",э:"e",ю:"yu",я:"ya",ў:"o",қ:"q",ғ:"g",ҳ:"h"};
+const lat=s=>(s||"").toLowerCase().replace(/[а-яёўқғҳ]/g,c=>MAP[c]??c);
+const fold=s=>lat(s).replace(/[ʻʼ'`‘’"“”«»]/g,"").replace(/h/g,"x").replace(/q/g,"k").replace(/dj/g,"j").replace(/ts/g,"s").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+const tc=s=>s&&s===s.toUpperCase()&&/[A-ZА-ЯЁЎҚҒҲ]{3}/.test(s)?s.toLowerCase().replace(/(^|[\s"'«-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):s;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fp=p=>p.startsWith("+998")&&p.length==13?`+998 ${p.slice(4,6)} ${p.slice(6,9)} ${p.slice(9,11)} ${p.slice(11)}`:p.startsWith("+7")?`+7 ${p.slice(2,5)} ${p.slice(5,8)} ${p.slice(8,10)} ${p.slice(10)}`:p.startsWith("+996")?`+996 ${p.slice(4,7)} ${p.slice(7,10)} ${p.slice(10)}`:p;
+const addr=c=>[c.region,c.city].filter(Boolean).join(", ");
+DATA.forEach((c,i)=>{c.i=i;c.fio=tc(c.fio);c.key=fold(c.name);c.L=(c.key[0]||"#").toUpperCase();
+ c.hay=fold([c.name,c.company,c.fio,c.role,c.activity,c.region,c.city,c.social,c.note].join(" "));c.dig=(c.phones.join(" ")+" "+c.inn).replace(/\+/g,"")});
+const $=id=>document.getElementById(id);
+const S={q:"",act:"",reg:"",srt:"az"};
+try{Object.assign(S,JSON.parse(localStorage.getItem("kk")||"{}"));S.q=""}catch(e){}
+const save=()=>{try{localStorage.setItem("kk",JSON.stringify({act:S.act,reg:S.reg,srt:S.srt}))}catch(e){}};
+const count=(f)=>{const m={};DATA.forEach(c=>{const k=f(c);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))};
+const acts=count(c=>c.activity),regs=count(c=>c.region||"Noma'lum");
+function chips(){$("acts").innerHTML=[["",DATA.length]].concat(acts).map(([a,n])=>`<button class="chip" data-a="${esc(a)}" aria-pressed="${S.act===a}">${esc(a||"Hammasi")}<b>${n}</b></button>`).join("")}
+$("reg").innerHTML=`<option value="">Barcha hududlar</option>`+regs.map(([r,n])=>`<option value="${esc(r)}">${esc(r)} (${n})</option>`).join("");
+$("reg").value=S.reg;$("srt").value=S.srt;
+const PH='<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
+function hl(text,terms){let t=esc(text);if(!terms.length)return t;
+ // highlight on raw text when a term appears literally (latin input)
+ terms.forEach(w=>{if(w.length<2)return;const re=new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig");t=t.replace(re,"<mark>$1</mark>")});return t}
+function render(){
+ const terms=fold(S.q).split(" ").filter(Boolean),dq=S.q.replace(/\D/g,"");
+ let r=DATA.filter(c=>(!S.act||c.activity===S.act)&&(!S.reg||(c.region||"Noma'lum")===S.reg)&&terms.every(w=>c.hay.includes(w)||(/^\d+$/.test(w)&&c.dig.replace(/\s/g,"").includes(w))||(dq.length>=3&&w===terms[0]&&c.dig.replace(/\s/g,"").includes(dq))));
+ const gk=S.srt==="act"?c=>c.activity:S.srt==="reg"?c=>addr(c)||"Hudud noma'lum":c=>/[A-Z]/.test(c.L)?c.L:"#";
+ r.sort((a,b)=>gk(a).localeCompare(gk(b))||a.key.localeCompare(b.key));
+ $("cnt").textContent=r.length===DATA.length?`${DATA.length} ta`:`${r.length} / ${DATA.length}`;
+ $("clr").style.display=S.q?"block":"none";
+ if(!r.length){$("list").innerHTML=`<div class="empty">Hech narsa topilmadi.<br>Boshqacha yozib ko'ring yoki filtrni olib tashlang.</div>`;return}
+ const raw=S.q.trim().split(/\s+/).filter(Boolean);let h="",g=null;
+ r.forEach(c=>{const k=gk(c);if(k!==g){g=k;h+=`<div class="lt">${esc(k)}</div>`}
+  const p=c.phones[0];
+  h+=`<div class="it" data-i="${c.i}" tabindex="0" role="button"><div class="av" style="background:${CL[c.activity]||"#7d8a84"}">${esc(c.L)}</div><div class="tx"><div class="nm">${hl(c.name,raw)}</div><div class="ad">${esc(addr(c)||"Manzil yo'q")} · ${esc(c.activity)}</div><div class="ph${p?"":" no"}">${p?esc(fp(p))+(c.phones.length>1?` (+${c.phones.length-1})`:""):"Raqam yo'q"}</div></div>${p?`<a class="call" href="tel:${esc(p)}" aria-label="Qo'ng'iroq" data-stop>${PH}</a>`:""}</div>`});
+ $("list").innerHTML=h;
+ $("top").offsetHeight&&document.documentElement.style.setProperty("--th",$("top").offsetHeight+"px")}
+function open(i){const c=DATA[i];
+ const rows=[["Faoliyat",c.activity],["Brend / nomi",c.name],["Kompaniya",c.company],["Rahbar (FIO)",c.fio],["Lavozim",c.role],["INN",c.inn],["Manzil",addr(c)],["Ijtimoiy tarmoq",c.social],["Izoh",c.note],["Manba",c.source]].filter(x=>x[1]);
+ $("pn").innerHTML=`<div class="ph1"><h2 id="dn">${esc(c.name)}</h2><span class="tag">${esc(c.activity)}</span><button class="x" id="x" aria-label="Yopish">×</button></div>`+
+ (c.phones.length?c.phones.map(p=>`<div class="pr"><span class="num">${esc(fp(p))}</span><a class="btn g" href="tel:${esc(p)}" aria-label="Qo'ng'iroq">${PH.replace("<svg",'<svg width="20" height="20" fill="currentColor"')}</a><a class="btn" href="https://t.me/${esc(p)}">TG</a><a class="btn" href="https://wa.me/${esc(p.slice(1))}">WA</a><button class="btn" data-cp="${esc(p)}">Nusxa</button></div>`).join(""):`<div class="pr"><span class="num" style="color:var(--mut);font-size:16px">Telefon raqami berilmagan</span></div>`)+
+ `<dl>${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}${k==="INN"?` <button class="btn" style="height:32px;margin-left:6px" data-cp="${esc(v)}">Nusxa</button>`:""}</dd></div>`).join("")}</dl>`;
+ $("sh").classList.add("on");$("sh").setAttribute("aria-hidden","false");$("x").focus();
+ history.replaceState(null,"","#k"+i)}
+function close(){$("sh").classList.remove("on");$("sh").setAttribute("aria-hidden","true");history.replaceState(null,"",location.pathname+location.search)}
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",1600)}
+let tm;$("q").addEventListener("input",e=>{S.q=e.target.value;clearTimeout(tm);tm=setTimeout(render,80)});
+$("clr").onclick=()=>{S.q="";$("q").value="";render();$("q").focus()};
+$("acts").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;S.act=b.dataset.a===S.act?"":b.dataset.a;chips();render();save()};
+$("reg").onchange=e=>{S.reg=e.target.value;render();save()};
+$("srt").onchange=e=>{S.srt=e.target.value;render();save()};
+$("list").onclick=e=>{if(e.target.closest("[data-stop]"))return;const it=e.target.closest(".it");if(it)open(+it.dataset.i)};
+$("list").onkeydown=e=>{if(e.key==="Enter"){const it=e.target.closest(".it");if(it)open(+it.dataset.i)}};
+$("bk").onclick=close;
+$("pn").onclick=e=>{if(e.target.closest("#x"))return close();const b=e.target.closest("[data-cp]");if(b){navigator.clipboard.writeText(b.dataset.cp).then(()=>toast("Nusxa olindi: "+b.dataset.cp),()=>toast(b.dataset.cp))}};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+const fromHash=()=>{const m=location.hash.match(/^#k(\d+)$/);if(m&&DATA[+m[1]])open(+m[1])};
+window.addEventListener("hashchange",fromHash);
+if(!acts.some(a=>a[0]===S.act))S.act="";if(!regs.some(r=>r[0]===S.reg)){S.reg="";$("reg").value=""}
+chips();render();fromHash();addEventListener("resize",()=>document.documentElement.style.setProperty("--th",$("top").offsetHeight+"px"));
+}
+
+{
+const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+async function dec(enc,pw){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+ const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:u8(enc.salt),iterations:200000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:u8(enc.iv)},k,u8(enc.ct))))}
+async function getEnc(){try{const r=await fetch("data.enc",{cache:"no-store"});if(r.ok){const j=await r.json();ls.set("kk_enc",JSON.stringify(j));return j}}catch(e){}
+ const c=ls.get("kk_enc");return c?JSON.parse(c):null}
+async function go(pw,save){const enc=await getEnc();if(!enc){document.getElementById("le").textContent="Internetga bir marta ulanib oching.";return false}
+ try{const d=await dec(enc,pw);if(save)ls.set("kk_pw",pw);document.getElementById("lock").remove();start(d);
+  document.getElementById("cnt").title="Yangilangan: "+enc.t;return true}catch(e){document.getElementById("le").textContent="Parol noto'g'ri";return false}}
+document.getElementById("lf").addEventListener("submit",e=>{e.preventDefault();go(document.getElementById("pw").value,true)});
+const sp=ls.get("kk_pw");if(sp)go(sp,false);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script></body></html>
