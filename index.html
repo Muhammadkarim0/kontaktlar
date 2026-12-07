@@ -149,7 +149,7 @@ async function go(pw,save){const enc=await getEnc();if(!enc){document.getElement
  try{const d=await dec(enc,pw);if(save)ls.set("kk_pw",pw);document.getElementById("lock").remove();start(d);
   document.getElementById("cnt").title="Yangilangan: "+enc.t;return true}catch(e){document.getElementById("le").textContent="Parol noto'g'ri";return false}}
 document.getElementById("lf").addEventListener("submit",e=>{e.preventDefault();go(document.getElementById("pw").value,true)});
-const sp=ls.get("kk_pw");if(sp)go(sp,false);
+const sp=ls.get("kk_pw");if(sp){const f=document.getElementById("lf");f.style.visibility="hidden";go(sp,false).then(ok=>{if(!ok)f.style.visibility="visible"})}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script></body></html>
