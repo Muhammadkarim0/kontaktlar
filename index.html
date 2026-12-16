@@ -83,28 +83,34 @@ const tc=s=>s&&s===s.toUpperCase()&&/[A-ZА-ЯЁЎҚҒҲ]{3}/.test(s)?s.toLowerC
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fp=p=>p.startsWith("+998")&&p.length==13?`+998 ${p.slice(4,6)} ${p.slice(6,9)} ${p.slice(9,11)} ${p.slice(11)}`:p.startsWith("+7")?`+7 ${p.slice(2,5)} ${p.slice(5,8)} ${p.slice(8,10)} ${p.slice(10)}`:p.startsWith("+996")?`+996 ${p.slice(4,7)} ${p.slice(7,10)} ${p.slice(10)}`:p;
 const addr=c=>[c.region,c.city].filter(Boolean).join(", ");
-DATA.forEach((c,i)=>{c.i=i;c.fio=tc(c.fio);c.key=fold(c.name);c.L=(c.key[0]||"#").toUpperCase();
- c.hay=fold([c.name,c.company,c.fio,c.role,c.activity,c.region,c.city,c.social,c.note].join(" "));c.dig=(c.phones.join(" ")+" "+c.inn).replace(/\+/g,"")});
+const ST="Hodim";
+const prep=(c,i)=>{c.i=i;c.parents=c.parents||[];c.fio=tc(c.fio);c.key=fold(c.name);c.L=(c.key[0]||"#").toUpperCase();
+ c.hay=fold([c.name,c.company,c.fio,c.role,c.activity,c.activity===ST?"hodimlar xodim":"",c.region,c.city,c.social,c.note].join(" "));c.dig=(c.phones.concat(c.parents).join(" ")+" "+c.inn).replace(/\+/g,"")};
+DATA.forEach(prep);
 const $=id=>document.getElementById(id);
 const S={q:"",act:"",reg:"",srt:"az"};
 try{Object.assign(S,JSON.parse(localStorage.getItem("kk")||"{}"));S.q=""}catch(e){}
 const save=()=>{try{localStorage.setItem("kk",JSON.stringify({act:S.act,reg:S.reg,srt:S.srt}))}catch(e){}};
 const count=(f)=>{const m={};DATA.forEach(c=>{const k=f(c);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))};
-const acts=count(c=>c.activity),regs=count(c=>c.region||"Noma'lum");
-function chips(){$("acts").innerHTML=[["",DATA.length]].concat(acts).map(([a,n])=>`<button class="chip" data-a="${esc(a)}" aria-pressed="${S.act===a}">${esc(a||"Hammasi")}<b>${n}</b></button>`).join("")}
-$("reg").innerHTML=`<option value="">Barcha hududlar</option>`+regs.map(([r,n])=>`<option value="${esc(r)}">${esc(r)} (${n})</option>`).join("");
-$("reg").value=S.reg;$("srt").value=S.srt;
+let acts,regs;const recount=()=>{acts=count(c=>c.activity===ST?"":c.activity);acts.push([ST,DATA.filter(c=>c.activity===ST).length]);regs=count(c=>c.region||"Noma'lum");
+$("reg").innerHTML=`<option value="">Barcha hududlar</option>`+regs.map(([r,n])=>`<option value="${esc(r)}">${esc(r)} (${n})</option>`).join("");$("reg").value=S.reg};
+const nAll=()=>DATA.filter(c=>c.activity!==ST).length;
+function chips(){$("acts").innerHTML=[["",nAll()]].concat(acts).map(([a,n])=>`<button class="chip" data-a="${esc(a)}" aria-pressed="${S.act===a}">${esc(a===ST?"Hodimlar":a||"Hammasi")}<b>${n}</b></button>`).join("")}
+recount();$("srt").value=S.srt;
 const PH='<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
 function hl(text,terms){let t=esc(text);if(!terms.length)return t;
  // highlight on raw text when a term appears literally (latin input)
  terms.forEach(w=>{if(w.length<2)return;const re=new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig");t=t.replace(re,"<mark>$1</mark>")});return t}
 function render(){
  const terms=fold(S.q).split(" ").filter(Boolean),dq=S.q.replace(/\D/g,"");
- let r=DATA.filter(c=>(!S.act||c.activity===S.act)&&(!S.reg||(c.region||"Noma'lum")===S.reg)&&terms.every(w=>c.hay.includes(w)||(/^\d+$/.test(w)&&c.dig.replace(/\s/g,"").includes(w))||(dq.length>=3&&w===terms[0]&&c.dig.replace(/\s/g,"").includes(dq))));
+ if(S.act===ST&&window.staffLocked){$("cnt").textContent="";$("list").innerHTML=`<form id="sf" class="empty"><p>Hodimlar bo'limi parol bilan himoyalangan.</p><input id="sp" type="password" style="height:48px;border-radius:12px;border:1.5px solid var(--ln);padding:0 14px;font-size:17px;width:100%;max-width:300px;background:var(--card)"><br><button class="btn g" style="margin-top:10px;width:100%;max-width:300px">Ochish</button><p id="se"></p></form>`;
+  $("sf").onsubmit=async e=>{e.preventDefault();const ok=await window.staffLocked($("sp").value,true);if(!ok)$("se").textContent="Parol noto'g'ri"};return}
+ let r=DATA.filter(c=>(S.act?c.activity===S.act:c.activity!==ST)&&(!S.reg||(c.region||"Noma'lum")===S.reg)&&terms.every(w=>c.hay.includes(w)||(/^\d+$/.test(w)&&c.dig.replace(/\s/g,"").includes(w))||(dq.length>=3&&w===terms[0]&&c.dig.replace(/\s/g,"").includes(dq))));
  const gk=S.srt==="act"?c=>c.activity:S.srt==="reg"?c=>addr(c)||"Hudud noma'lum":c=>/[A-Z]/.test(c.L)?c.L:"#";
  r.sort((a,b)=>gk(a).localeCompare(gk(b))||a.key.localeCompare(b.key));
- $("cnt").textContent=r.length===DATA.length?`${DATA.length} ta`:`${r.length} / ${DATA.length}`;
+ const tot=S.act===ST?DATA.length-nAll():nAll();$("cnt").textContent=r.length===tot?`${tot} ta`:`${r.length} / ${tot}`;
  $("clr").style.display=S.q?"block":"none";
+ if(!r.length&&S.act===ST&&!S.q){$("list").innerHTML=`<div class="empty">Hodimlar hali qo'shilmagan.</div>`;return}
  if(!r.length){$("list").innerHTML=`<div class="empty">Hech narsa topilmadi.<br>Boshqacha yozib ko'ring yoki filtrni olib tashlang.</div>`;return}
  const raw=S.q.trim().split(/\s+/).filter(Boolean);let h="",g=null;
  r.forEach(c=>{const k=gk(c);if(k!==g){g=k;h+=`<div class="lt">${esc(k)}</div>`}
@@ -113,9 +119,10 @@ function render(){
  $("list").innerHTML=h;
  $("top").offsetHeight&&document.documentElement.style.setProperty("--th",$("top").offsetHeight+"px")}
 function open(i){const c=DATA[i];
- const rows=[["Faoliyat",c.activity],["Brend / nomi",c.name],["Kompaniya",c.company],["Rahbar (FIO)",c.fio],["Lavozim",c.role],["INN",c.inn],["Manzil",addr(c)],["Ijtimoiy tarmoq",c.social],["Izoh",c.note],["Manba",c.source]].filter(x=>x[1]);
+ const rows=[["Faoliyat",c.activity],[c.activity===ST?"Ism":"Brend / nomi",c.name],["Kompaniya",c.company],[c.activity===ST?"FIO":"Rahbar (FIO)",c.activity===ST&&c.fio===c.name?"":c.fio],["Lavozim",c.role],["INN",c.inn],["Manzil",addr(c)],["Ijtimoiy tarmoq",c.social],["Izoh",c.note],["Manba",c.source]].filter(x=>x[1]);
  $("pn").innerHTML=`<div class="ph1"><h2 id="dn">${esc(c.name)}</h2><span class="tag">${esc(c.activity)}</span><button class="x" id="x" aria-label="Yopish">×</button></div>`+
  (c.phones.length?c.phones.map(p=>`<div class="pr"><span class="num">${esc(fp(p))}</span><a class="btn g" href="tel:${esc(p)}" aria-label="Qo'ng'iroq">${PH.replace("<svg",'<svg width="20" height="20" fill="currentColor"')}</a><a class="btn" href="https://t.me/${esc(p)}">TG</a><a class="btn" href="https://wa.me/${esc(p.slice(1))}">WA</a><button class="btn" data-cp="${esc(p)}">Nusxa</button></div>`).join(""):`<div class="pr"><span class="num" style="color:var(--mut);font-size:16px">Telefon raqami berilmagan</span></div>`)+
+ (c.parents.length?`<div class="pr" style="padding-bottom:0;border:0"><span style="color:var(--mut);font-size:14px">Ota-onasining uy raqami</span></div>`+c.parents.map(p=>`<div class="pr"><span class="num">${esc(fp(p))}</span><a class="btn g" href="tel:${esc(p)}" aria-label="Qo'ng'iroq">${PH.replace("<svg",'<svg width="20" height="20" fill="currentColor"')}</a><button class="btn" data-cp="${esc(p)}">Nusxa</button></div>`).join(""):"")+
  `<dl>${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}${k==="INN"?` <button class="btn" style="height:32px;margin-left:6px" data-cp="${esc(v)}">Nusxa</button>`:""}</dd></div>`).join("")}</dl>`;
  $("sh").classList.add("on");$("sh").setAttribute("aria-hidden","false");$("x").focus();
  history.replaceState(null,"","#k"+i)}
@@ -134,6 +141,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 const fromHash=()=>{const m=location.hash.match(/^#k(\d+)$/);if(m&&DATA[+m[1]])open(+m[1])};
 window.addEventListener("hashchange",fromHash);
 if(!acts.some(a=>a[0]===S.act))S.act="";if(!regs.some(r=>r[0]===S.reg)){S.reg="";$("reg").value=""}
+window.addStaff=list=>{list.forEach(c=>{prep(c,DATA.length);DATA.push(c)});window.staffLocked=null;recount();chips();render()};
 chips();render();fromHash();addEventListener("resize",()=>document.documentElement.style.setProperty("--th",$("top").offsetHeight+"px"));
 }
 
