@@ -94,7 +94,7 @@ const save=()=>{try{localStorage.setItem("kk",JSON.stringify({act:S.act,reg:S.re
 const count=(f)=>{const m={};DATA.forEach(c=>{const k=f(c);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))};
 let acts,regs;const recount=()=>{acts=count(c=>c.activity===ST?"":c.activity);acts.push([ST,DATA.filter(c=>c.activity===ST).length]);regs=count(c=>c.region||"Noma'lum");
 $("reg").innerHTML=`<option value="">Barcha hududlar</option>`+regs.map(([r,n])=>`<option value="${esc(r)}">${esc(r)} (${n})</option>`).join("");$("reg").value=S.reg};
-const nAll=()=>DATA.filter(c=>c.activity!==ST).length;
+const nAll=()=>DATA.length;
 function chips(){$("acts").innerHTML=[["",nAll()]].concat(acts).map(([a,n])=>`<button class="chip" data-a="${esc(a)}" aria-pressed="${S.act===a}">${esc(a===ST?"Hodimlar":a||"Hammasi")}<b>${n}</b></button>`).join("")}
 recount();$("srt").value=S.srt;
 const PH='<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
@@ -105,10 +105,10 @@ function render(){
  const terms=fold(S.q).split(" ").filter(Boolean),dq=S.q.replace(/\D/g,"");
  if(S.act===ST&&window.staffLocked){$("cnt").textContent="";$("list").innerHTML=`<form id="sf" class="empty"><p>Hodimlar bo'limi parol bilan himoyalangan.</p><input id="sp" type="password" style="height:48px;border-radius:12px;border:1.5px solid var(--ln);padding:0 14px;font-size:17px;width:100%;max-width:300px;background:var(--card)"><br><button class="btn g" style="margin-top:10px;width:100%;max-width:300px">Ochish</button><p id="se"></p></form>`;
   $("sf").onsubmit=async e=>{e.preventDefault();const ok=await window.staffLocked($("sp").value,true);if(!ok)$("se").textContent="Parol noto'g'ri"};return}
- let r=DATA.filter(c=>(S.act?c.activity===S.act:c.activity!==ST)&&(!S.reg||(c.region||"Noma'lum")===S.reg)&&terms.every(w=>c.hay.includes(w)||(/^\d+$/.test(w)&&c.dig.replace(/\s/g,"").includes(w))||(dq.length>=3&&w===terms[0]&&c.dig.replace(/\s/g,"").includes(dq))));
+ let r=DATA.filter(c=>(!S.act||c.activity===S.act)&&(!S.reg||(c.region||"Noma'lum")===S.reg)&&terms.every(w=>c.hay.includes(w)||(/^\d+$/.test(w)&&c.dig.replace(/\s/g,"").includes(w))||(dq.length>=3&&w===terms[0]&&c.dig.replace(/\s/g,"").includes(dq))));
  const gk=S.srt==="act"?c=>c.activity:S.srt==="reg"?c=>addr(c)||"Hudud noma'lum":c=>/[A-Z]/.test(c.L)?c.L:"#";
  r.sort((a,b)=>gk(a).localeCompare(gk(b))||a.key.localeCompare(b.key));
- const tot=S.act===ST?DATA.length-nAll():nAll();$("cnt").textContent=r.length===tot?`${tot} ta`:`${r.length} / ${tot}`;
+ const tot=S.act?DATA.filter(c=>c.activity===S.act).length:DATA.length;$("cnt").textContent=r.length===tot?`${tot} ta`:`${r.length} / ${tot}`;
  $("clr").style.display=S.q?"block":"none";
  if(!r.length&&S.act===ST&&!S.q){$("list").innerHTML=`<div class="empty">Hodimlar hali qo'shilmagan.</div>`;return}
  if(!r.length){$("list").innerHTML=`<div class="empty">Hech narsa topilmadi.<br>Boshqacha yozib ko'ring yoki filtrni olib tashlang.</div>`;return}
