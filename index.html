@@ -84,7 +84,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const fp=p=>p.startsWith("+998")&&p.length==13?`+998 ${p.slice(4,6)} ${p.slice(6,9)} ${p.slice(9,11)} ${p.slice(11)}`:p.startsWith("+7")?`+7 ${p.slice(2,5)} ${p.slice(5,8)} ${p.slice(8,10)} ${p.slice(10)}`:p.startsWith("+996")?`+996 ${p.slice(4,7)} ${p.slice(7,10)} ${p.slice(10)}`:p;
 const addr=c=>[c.region,c.city].filter(Boolean).join(", ");
 const ST="Hodim";
-const prep=(c,i)=>{c.i=i;c.parents=c.parents||[];c.fio=tc(c.fio);c.key=fold(c.name);c.L=(c.key[0]||"#").toUpperCase();
+const prep=(c,i)=>{c.i=i;c.rel=c.relatives||(c.parents||[]).map(p=>["Ota-onasi (uy)",p]);c.parents=c.rel.map(r=>r[1]);c.fio=tc(c.fio);c.key=fold(c.name);c.L=(c.key[0]||"#").toUpperCase();
  c.hay=fold([c.name,c.company,c.fio,c.role,c.activity,c.activity===ST?"hodimlar xodim":"",c.region,c.city,c.social,c.note].join(" "));c.dig=(c.phones.concat(c.parents).join(" ")+" "+c.inn).replace(/\+/g,"")};
 DATA.forEach(prep);
 const $=id=>document.getElementById(id);
@@ -122,7 +122,7 @@ function open(i){const c=DATA[i];
  const rows=[["Faoliyat",c.activity],[c.activity===ST?"Ism":"Brend / nomi",c.name],["Kompaniya",c.company],[c.activity===ST?"FIO":"Rahbar (FIO)",c.activity===ST&&c.fio===c.name?"":c.fio],["Lavozim",c.role],["INN",c.inn],["Manzil",addr(c)],["Ijtimoiy tarmoq",c.social],["Izoh",c.note],["Manba",c.source]].filter(x=>x[1]);
  $("pn").innerHTML=`<div class="ph1"><h2 id="dn">${esc(c.name)}</h2><span class="tag">${esc(c.activity)}</span><button class="x" id="x" aria-label="Yopish">×</button></div>`+
  (c.phones.length?c.phones.map(p=>`<div class="pr"><span class="num">${esc(fp(p))}</span><a class="btn g" href="tel:${esc(p)}" aria-label="Qo'ng'iroq">${PH.replace("<svg",'<svg width="20" height="20" fill="currentColor"')}</a><a class="btn" href="https://t.me/${esc(p)}">TG</a><a class="btn" href="https://wa.me/${esc(p.slice(1))}">WA</a><button class="btn" data-cp="${esc(p)}">Nusxa</button></div>`).join(""):`<div class="pr"><span class="num" style="color:var(--mut);font-size:16px">Telefon raqami berilmagan</span></div>`)+
- (c.parents.length?`<div class="pr" style="padding-bottom:0;border:0"><span style="color:var(--mut);font-size:14px">Ota-onasining uy raqami</span></div>`+c.parents.map(p=>`<div class="pr"><span class="num">${esc(fp(p))}</span><a class="btn g" href="tel:${esc(p)}" aria-label="Qo'ng'iroq">${PH.replace("<svg",'<svg width="20" height="20" fill="currentColor"')}</a><button class="btn" data-cp="${esc(p)}">Nusxa</button></div>`).join(""):"")+
+ (c.rel.length?`<div class="pr" style="padding-bottom:0;border:0"><span style="color:var(--mut);font-size:14px">Yaqinlarining raqamlari</span></div>`+c.rel.map(([w,p])=>`<div class="pr"><span class="num"><small style="display:block;font-size:13px;color:var(--mut);font-weight:400">${esc(w)}</small>${esc(fp(p))}</span><a class="btn g" href="tel:${esc(p)}" aria-label="Qo'ng'iroq">${PH.replace("<svg",'<svg width="20" height="20" fill="currentColor"')}</a><button class="btn" data-cp="${esc(p)}">Nusxa</button></div>`).join(""):"")+
  `<dl>${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}${k==="INN"?` <button class="btn" style="height:32px;margin-left:6px" data-cp="${esc(v)}">Nusxa</button>`:""}</dd></div>`).join("")}</dl>`;
  $("sh").classList.add("on");$("sh").setAttribute("aria-hidden","false");$("x").focus();
  history.replaceState(null,"","#k"+i)}
