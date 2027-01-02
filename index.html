@@ -89,7 +89,7 @@ const prep=(c,i)=>{c.i=i;c.rel=c.relatives||(c.parents||[]).map(p=>["Ota-onasi (
 DATA.forEach(prep);
 const $=id=>document.getElementById(id);
 const S={q:"",act:"",reg:"",srt:"az"};
-try{Object.assign(S,JSON.parse(localStorage.getItem("kk")||"{}"));S.q=""}catch(e){}
+try{const o=JSON.parse(localStorage.getItem("kk")||"{}");if(o.srt)S.srt=o.srt}catch(e){}
 const save=()=>{try{localStorage.setItem("kk",JSON.stringify({act:S.act,reg:S.reg,srt:S.srt}))}catch(e){}};
 const count=(f)=>{const m={};DATA.forEach(c=>{const k=f(c);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))};
 let acts,regs;const recount=()=>{acts=count(c=>c.activity===ST?"":c.activity);acts.push([ST,DATA.filter(c=>c.activity===ST).length]);regs=count(c=>c.region||"Noma'lum");
@@ -141,6 +141,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 const fromHash=()=>{const m=location.hash.match(/^#k(\d+)$/);if(m&&DATA[+m[1]])open(+m[1])};
 window.addEventListener("hashchange",fromHash);
 if(!acts.some(a=>a[0]===S.act))S.act="";if(!regs.some(r=>r[0]===S.reg)){S.reg="";$("reg").value=""}
+window.setData=nd=>{const cur=$("sh").classList.contains("on")&&DATA[+(location.hash.match(/^#k(\d+)$/)||[])[1]];const ck=cur&&(cur.name+"|"+cur.phones[0]);
+ DATA.length=0;nd.forEach(c=>DATA.push(c));DATA.forEach(prep);recount();
+ if(S.act&&!acts.some(a=>a[0]===S.act))S.act="";if(S.reg&&!regs.some(r=>r[0]===S.reg)){S.reg="";$("reg").value=""}
+ chips();render();if(ck){const j=DATA.findIndex(c=>c.name+"|"+c.phones[0]===ck);if(j>=0)open(j);else close()}};
 window.addStaff=list=>{list.forEach(c=>{prep(c,DATA.length);DATA.push(c)});window.staffLocked=null;recount();chips();render()};
 chips();render();fromHash();addEventListener("resize",()=>document.documentElement.style.setProperty("--th",$("top").offsetHeight+"px"));
 }
@@ -155,9 +159,11 @@ async function getEnc(){try{const r=await fetch("data.enc",{cache:"no-store"});i
  const c=ls.get("kk_enc");return c?JSON.parse(c):null}
 async function go(pw,save){const enc=await getEnc();if(!enc){document.getElementById("le").textContent="Internetga bir marta ulanib oching.";return false}
  try{const d=await dec(enc,pw);if(save)ls.set("kk_pw",pw);document.getElementById("lock").remove();start(d);
-  document.getElementById("cnt").title="Yangilangan: "+enc.t;return true}catch(e){document.getElementById("le").textContent="Parol noto'g'ri";return false}}
+  document.getElementById("cnt").title="Yangilangan: "+enc.t;window.curCt=enc.ct;window.curPw=pw;return true}catch(e){document.getElementById("le").textContent="Parol noto'g'ri";return false}}
 document.getElementById("lf").addEventListener("submit",e=>{e.preventDefault();go(document.getElementById("pw").value,true)});
 const sp=ls.get("kk_pw")||"98785200_Mm";if(sp){const f=document.getElementById("lf");f.style.visibility="hidden";go(sp,false).then(ok=>{if(!ok)f.style.visibility="visible"})}
+async function refresh(){if(!window.curPw||!window.setData)return;try{const r=await fetch("data.enc?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const enc=await r.json();if(enc.ct===window.curCt)return;const d=await dec(enc,window.curPw);ls.set("kk_enc",JSON.stringify(enc));window.curCt=enc.ct;window.setData(d)}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh()});window.addEventListener("pageshow",refresh);window.addEventListener("online",refresh);setInterval(()=>{if(document.visibilityState==="visible")refresh()},120000);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script></body></html>
